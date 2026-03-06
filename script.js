@@ -233,4 +233,44 @@ document.getElementById('btn-resize-grid').addEventListener('click', () => {
   initGrid(newSize, newGrid);
 });
 
+document.getElementById('btn-export-map').addEventListener('click', () => {
+  const name = state.currentMapName || 'mapa';
+  const data = {
+    name,
+    size: state.gridSize,
+    grid: state.grid,
+    exportedAt: new Date().toISOString(),
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${name.replace(/\s+/g, '_')}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+document.getElementById('import-file-input').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (!data.grid || !data.size) throw new Error('bad format');
+      state.currentMapName = data.name || 'Importovaná mapa';
+      currentMapNameEl.textContent = state.currentMapName;
+      mapNameInput.value = state.currentMapName;
+      initGrid(data.size, data.grid);
+      closeLoadModal();
+      showScreen('editor');
+      showToast('Mapa importována!');
+    } catch {
+      alert('Chyba: Neplatný formát souboru.');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
 showScreen('menu');
