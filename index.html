@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Car Track Builder</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="menu-screen" class="screen active">
+    <div class="menu-container">
+      <h1>Car Track Builder</h1>
+      <p class="subtitle">Navrhni svou vlastní závodní trať</p>
+      <div class="menu-buttons">
+        <button id="btn-new-map" class="btn btn-primary">Nová mapa</button>
+        <button id="btn-load-map" class="btn btn-secondary">Načíst mapu</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="load-modal" class="modal hidden">
+    <div class="modal-content">
+      <h2>Načíst mapu</h2>
+      <div id="saved-maps-list" class="maps-list"></div>
+      <div class="modal-footer">
+        <label for="import-file-input" class="btn btn-secondary">Importovat ze souboru</label>
+        <input type="file" id="import-file-input" accept=".json" hidden>
+        <button id="btn-close-modal" class="btn btn-outline">Zavřít</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="editor-screen" class="screen">
+    <div class="editor-layout">
+
+      <div class="sidebar">
+        <div class="sidebar-header">
+          <button id="btn-back-menu" class="btn btn-outline btn-sm">← Menu</button>
+          <span id="current-map-name" class="map-name-display">Nová mapa</span>
+        </div>
+
+        <div class="tool-section">
+          <h3>Nástroje</h3>
+          <div class="tool-palette">
+            <button class="tool-btn active" data-tile="grass">
+              <span class="tile-preview tile-grass"></span>Tráva
+            </button>
+            <button class="tool-btn" data-tile="road">
+              <span class="tile-preview tile-road"></span>Silnice
+            </button>
+            <button class="tool-btn" data-tile="water">
+              <span class="tile-preview tile-water"></span>Voda
+            </button>
+            <button class="tool-btn" data-tile="sand">
+              <span class="tile-preview tile-sand"></span>Písek
+            </button>
+          </div>
+        </div>
+
+        <div class="tool-section">
+          <h3>Velikost gridu</h3>
+          <div class="grid-size-controls">
+            <label>Velikost: <strong id="grid-size-display">20 × 20</strong></label>
+            <input type="range" id="grid-size-input" min="5" max="40" value="20" class="slider">
+            <button id="btn-resize-grid" class="btn btn-outline btn-sm btn-full">Změnit velikost</button>
+          </div>
+        </div>
+
+        <div class="tool-section">
+          <h3>Mapa</h3>
+          <div class="map-controls">
+            <input type="text" id="map-name-input" placeholder="Název mapy..." class="input-field">
+            <button id="btn-save-map" class="btn btn-primary btn-full">Uložit mapu</button>
+            <button id="btn-clear-map" class="btn btn-danger btn-full">Vymazat mapu</button>
+            <div class="divider"></div>
+            <button id="btn-export-map" class="btn btn-secondary btn-full">Exportovat (.json)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-wrapper">
+        <div id="grid-container"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
