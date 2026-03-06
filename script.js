@@ -96,6 +96,128 @@ document.getElementById('btn-new-map').addEventListener('click', () => {
 
 document.getElementById('btn-back-menu').addEventListener('click', () => showScreen('menu'));
 
+const LS_KEY = 'trackbuilder_maps';
+
+function getSavedMaps() {
+  try {
+    return JSON.parse(localStorage.getItem(LS_KEY)) || {};
+  } catch {
+    return {};
+  }
+}
+
+function saveMapToStorage(name, grid, size) {
+  const maps = getSavedMaps();
+  maps[name] = { name, grid, size, savedAt: new Date().toISOString() };
+  localStorage.setItem(LS_KEY, JSON.stringify(maps));
+}
+
+function deleteMapFromStorage(name) {
+  const maps = getSavedMaps();
+  delete maps[name];
+  localStorage.setItem(LS_KEY, JSON.stringify(maps));
+}
+
+document.getElementById('btn-save-map').addEventListener('click', () => {
+  const name = mapNameInput.value.trim() || 'Nová mapa';
+  state.currentMapName = name;
+  currentMapNameEl.textContent = name;
+  saveMapToStorage(name, state.grid, state.gridSize);
+  mapNameInput.value = '';
+  showToast(`Mapa "${name}" uložena!`);
+});
+
+document.getElementById('btn-clear-map').addEventListener('click', () => {
+  if (!confirm('Opravdu vymazat celou mapu?')) return;
+  state.grid = createEmptyGrid(state.gridSize);
+  renderGrid();
+});
+
+document.getElementById('btn-load-map').addEventListener('click', openLoadModal);
+document.getElementById('btn-close-modal').addEventListener('click', closeLoadModal);
+
+loadModal.addEventListener('click', (e) => {
+  if (e.target === loadModal) closeLoadModal();
+});
+
+function openLoadModal() {
+  renderSavedMaps();
+  loadModal.classList.remove('hidden');
+}
+
+function closeLoadModal() {
+  loadModal.classList.add('hidden');
+}
+
+function formatDate(iso) {
+  const d = new Date(iso);
+  return d.toLocaleDateString('cs-CZ') + ' ' + d.toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' });
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function renderSavedMaps() {
+  const maps = getSavedMaps();
+  const entries = Object.values(maps).sort((a, b) => new Date(b.savedAt) - new Date(a.savedAt));
+  savedMapsList.innerHTML = '';
+
+  if (entries.length === 0) {
+    savedMapsList.innerHTML = '<p class="no-maps-msg">Žádné uložené mapy.</p>';
+    return;
+  }
+
+  entries.forEach(map => {
+    const item = document.createElement('div');
+    item.className = 'map-item';
+    item.innerHTML = `
+      <div class="map-item-info">
+        <div class="map-item-name">${escapeHtml(map.name)}</div>
+        <div class="map-item-meta">${map.size}×${map.size} · ${formatDate(map.savedAt)}</div>
+      </div>
+      <div class="map-item-actions">
+        <button class="btn-load-item" data-name="${escapeHtml(map.name)}">Načíst</button>
+        <button class="btn-delete-item" data-name="${escapeHtml(map.name)}">✕</button>
+      </div>
+    `;
+    savedMapsList.appendChild(item);
+  });
+
+  savedMapsList.querySelectorAll('.btn-load-item').forEach(btn => {
+    btn.addEventListener('click', () => loadMapByName(btn.dataset.name));
+  });
+
+  savedMapsList.querySelectorAll('.btn-delete-item').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (!confirm(`Smazat mapu "${btn.dataset.name}"?`)) return;
+      deleteMapFromStorage(btn.dataset.name);
+      renderSavedMaps();
+    });
+  });
+}
+
+function loadMapByName(name) {
+  const maps = getSavedMaps();
+  const map = maps[name];
+  if (!map) return;
+  state.currentMapName = map.name;
+  currentMapNameEl.textContent = map.name;
+  mapNameInput.value = map.name;
+  initGrid(map.size, map.grid);
+  closeLoadModal();
+  showScreen('editor');
+}
+
+let toastTimer;
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
 gridSizeInput.addEventListener('input', () => {
   gridSizeDisplay.textContent = `${gridSizeInput.value} × ${gridSizeInput.value}`;
 });
